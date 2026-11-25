@@ -1,0 +1,16 @@
+# Visual Studio local caches
+.vs/
+
+# Build output folders
+x64/
+x86/
+Debug/
+Release/
+
+# Build artifacts and user-specific files
+*.user
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.log
