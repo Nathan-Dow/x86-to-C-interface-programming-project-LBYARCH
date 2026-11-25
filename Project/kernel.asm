@@ -22,6 +22,9 @@ compute:
 	mov r11, [rbp + 40]; upper bound
 	mov rax, 0		   ; counter
 
+	cmp r11, 0
+	je finish
+
 loop:
 	movsd xmm0, [rdx + rax*8] 
 	movsd xmm1, [r8  + rax*8]
@@ -44,5 +47,6 @@ loop:
 	cmp rax, r11
 	jne loop
 
+finish: 
 	pop rbp
 	ret
