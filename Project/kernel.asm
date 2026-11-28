@@ -4,9 +4,9 @@ bits 64
 default rel
 
 
-global compute
+global computeAsm
 
-compute:
+computeAsm:
 	push rbp
 	mov rbp, rsp
 	add rbp, 16

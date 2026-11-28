@@ -1,8 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <math.h>
 
-extern void compute(double* z, double* x1, double* x2, double* y1, double* y2, long long int);
+extern void computeAsm(double* z, double* x1, double* x2, double* y1, double* y2, long long int);
 
 double generate_double(double min, double max) {
 	double multiplier = (double)rand() / (double)RAND_MAX;
@@ -20,7 +21,8 @@ int main() {
 	for (int t = 0; t != size_options; t++) {
 		
 		size_t capacity = vector_sizes[t];
-		double* z = malloc(capacity * sizeof(double));
+		double* zAsm = malloc(capacity * sizeof(double));
+		double* zC = malloc(capacity * sizeof(double));
 		double* x1 = malloc(capacity * sizeof(double));
 		double* x2 = malloc(capacity * sizeof(double));
 		double* y1 = malloc(capacity * sizeof(double));
@@ -36,7 +38,7 @@ int main() {
 		// only print up to minimum of capacity and limit
 		int current_limit;
 		if (capacity < print_limit) {
-			current_limit = capacity;
+			current_limit = (int)capacity;
 		}
 		else {
 			current_limit = print_limit;
@@ -44,23 +46,30 @@ int main() {
 
 		// time the kernel only
 		clock_t start_time = clock();
-		compute(z, x1, x2, y1, y2, capacity);
-		clock_t end_time = clock();
+		computeAsm(zAsm, x1, x2, y1, y2, capacity);
+		clock_t end_time_asm = clock();
+		computeC(zC, x1, x2, y1, y2, capacity);
+		clock_t end_time_c = clock();
 
-		double processing_time = ((double)end_time - (double)start_time) / CLOCKS_PER_SEC;
-		printf("Vector %d took a time of %.5f\n", t, processing_time);
+		double processing_time_asm = ((double)end_time_asm - (double)start_time) / CLOCKS_PER_SEC;
+		double processing_time_c = ((double)end_time_c - (double)end_time_asm) / CLOCKS_PER_SEC;
+		double processing_time_total = processing_time_asm + processing_time_c;
+
+		printf("Vector %d: 2^%d\n", t, (int)log2((double)capacity));
+		printf("ASM run time: %.5f\n", processing_time_asm);
+		printf("C run time: %.5f\n", processing_time_c);
+		printf("Total run time: %.5f\n", processing_time_total);
 
 		for (int j = 0; j != current_limit; j++) {
-			printf("%.8f", z[j]);
-
-			if (j != current_limit - 1) {
-				printf(", ");
-			}
-			else {
-				printf("\n");
-			}
+			int is_matching = zAsm[j] == zC[j];
+			char match_symbol = is_matching ? 'Y' : 'N';
+			printf("%d. ASM: %.8f / C: %.8f [%c]\n", j + 1, zAsm[j], zC[j], match_symbol);
 		}
-		free(z); 
+
+		printf("\n");
+
+		free(zAsm);
+		free(zC);
 		free(x1); 
 		free(x2); 
 		free(y1); 
