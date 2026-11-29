@@ -18,6 +18,11 @@ int main() {
 	size_t vector_sizes[] = { 1ULL << 20, 1ULL << 24, 1ULL << 28 };		 // length of vectors to test
 	size_t size_options = sizeof(vector_sizes) / sizeof(vector_sizes[0]);
 
+	int total_runs = 0;
+	double total_run_time = 0;
+	double total_run_time_asm = 0;
+	double total_run_time_c = 0;
+
 	for (int t = 0; t != size_options; t++) {
 		
 		size_t capacity = vector_sizes[t];
@@ -56,7 +61,7 @@ int main() {
 		double processing_time_c = ((double)end_time_c - (double)end_time_asm) / CLOCKS_PER_SEC;
 		double processing_time_total = processing_time_asm + processing_time_c;
 
-		printf("Vector %d: 2^%d\n", t, capacity_size);
+		printf("Vector %d: 2^%d (%d calculations)\n", t, capacity_size, capacity_size);
 		printf("ASM run time: %.5f (Average: %.5f)\n", processing_time_asm, processing_time_asm / capacity_size);
 		printf("C run time: %.5f (Average: %.5f)\n", processing_time_c, processing_time_c / capacity_size);
 		printf("Total run time: %.5f (Average: %.5f)\n", processing_time_total, processing_time_total / capacity_size);
@@ -75,8 +80,17 @@ int main() {
 		free(x2); 
 		free(y1); 
 		free(y2);
+
+		total_runs += capacity_size;
+		total_run_time_asm += processing_time_asm;
+		total_run_time_c += processing_time_c;
+		total_run_time += processing_time_total;
 	}
 
+	printf("OVERALL STATS (%d calculations)\n", total_runs);
+	printf("ASM run time: %.5f (Average: %.5f)\n", total_run_time_asm, total_run_time_asm / total_runs);
+	printf("C run time: %.5f (Average: %.5f)\n", total_run_time_c, total_run_time_c / total_runs);
+	printf("Total run time: %.5f (Average: %.5f)\n", total_run_time, total_run_time / total_runs);
 
 	return 0;
 }
