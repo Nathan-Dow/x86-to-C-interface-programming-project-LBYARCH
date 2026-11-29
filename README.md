@@ -1,4 +1,5 @@
 # x86 to C interface programming project
+<sup>by Nathan Gabriel D. Dolot & Jan Leoric B. Aquino, LBYARCH S30D</sup>
 
 ## Problem
 Write the kernel in (1) a C program and (2) x86-64 assembly language.  The kernel must calculate the distances between the coordinate points across two vectors.
