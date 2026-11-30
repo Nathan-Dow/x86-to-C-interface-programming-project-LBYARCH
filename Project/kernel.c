@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <math.h>
 
 void computeC(double* z, double* x1, double* x2, double* y1, double* y2, long long int n) {
