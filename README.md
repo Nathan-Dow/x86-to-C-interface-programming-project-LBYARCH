@@ -8,7 +8,51 @@ Write the kernel in (1) a C program and (2) x86-64 assembly language.  The kerne
 - **Output:** Store the result in vector Z.  Display the result of 1st ten elements of vector Z for all versions of the kernel (i.e., C and x86-64).
 
 ## Comparative Analysis
+Each kernel was run **30 times** per vector size, with the vectors refilled with random doubles from range [-100, 100] before every run. Only the kernel computation was timed (`clock()`). Since $2^{30}$ elements would need 48 GiB for the six vectors, the largest size was reduced to $2^{28}$.
+
+### Average execution time (seconds, 30 runs)
+| Vector size (n) | x86-64 kernel | C kernel | x86-64 speedup |
+|:---|---:|---:|---:|
+| $2^{20}$ (1,048,576) | 0.00257 | 0.04607 | **17.95×** |
+| $2^{24}$ (16,777,216) | 0.05513 | 0.96783 | **17.55×** |
+| $2^{28}$ (268,435,456) | 101.61667 | 164.33190 | **1.62×** |
+
+| Vector size (n) | x86-64 kernel | C kernel | x86-64 speedup | Time per element, x86-64 / C (ns) |
+|:---|---:|---:|---:|---:|
+| $2^{20}$ (1,048,576) | 0.00257 | 0.04607 | **17.95×** | 2.45 / 43.93 |
+| $2^{24}$ (16,777,216) | 0.05513 | 0.96783 | **17.55×** | 3.29 / 57.69 |
+| $2^{28}$ (268,435,456) | 101.61667 | 164.33190 | **1.62×** | 378.55 / 612.18 |
+
+The x86-64 kernel was faster than the C kernel in **all 90 runs** (30 per size).
+
+### Analysis
+- **The x86-64 kernel is about ~18× faster for $2^{20}$ and $2^{24}$ vector sizes.** It loops with one counter register and does each step with a single scalar SIMD instruction (`movsd`, `subsd`, `mulsd`, `addsd`, `sqrtsd`), keeping every value in the XMM registers. The C kernel squares each difference by calling `pow(..., 2)`, which is a full library call instead of one `mulsd`. 
+- **At $2^{28}$ the speed advantage shrinks to 1.62×.** The six vectors take 12 GiB, which is more than the test machine used could keep in RAM, so the Operating System has to page memory to disk. The computational cost per element jumps to about 379 ns (x86-64) and 612 ns (C), and individual runs vary widely (35–188 s for x86-64). The x86-64 kernel is still faster in every run compared to the C kernel, but its instruction-level advantage is overshadowed by memory access time.
+- **Measurement note:** `clock()` function has a resolution of 1 ms, and the $2^{20}$ x86-64 runs last only 1–4 ms. Their individual timings are therefore approximate.
 
 ## Correctness Check
+After every run, the program compares the first ten elements of the x86-64 output against the C output with an exact `==` comparison and prints `[MATCH: Y]` or `[MATCH: N]`. All 900 checked values (10 elements × 30 runs × 3 sizes) printed **`MATCH: Y`**, so the two kernels gave bit-for-bit identical results.
+
+Sample image from terminal
+
+<img width="353" height="232" alt="output" src="https://github.com/user-attachments/assets/318e522e-0572-4ce6-9f02-94a69bdb16f5" />
+
+Sample output (run 1, $n = 2^{20}$):
+```
+1. ASM: 225.56662283 / C: 225.56662283 [MATCH: Y]
+2. ASM: 133.85832469 / C: 133.85832469 [MATCH: Y]
+3. ASM: 34.30347421 / C: 34.30347421 [MATCH: Y]
+4. ASM: 116.33246751 / C: 116.33246751 [MATCH: Y]
+5. ASM: 118.23901286 / C: 118.23901286 [MATCH: Y]
+6. ASM: 66.25211903 / C: 66.25211903 [MATCH: Y]
+7. ASM: 151.53748807 / C: 151.53748807 [MATCH: Y]
+8. ASM: 30.46464438 / C: 30.46464438 [MATCH: Y]
+9. ASM: 97.65498549 / C: 97.65498549 [MATCH: Y]
+10. ASM: 94.21477878 / C: 94.21477878 [MATCH: Y]
+
+Run 1 STATS
+ASM kernel run time: 0.00300
+C kernel run time: 0.05100
+```
 
 ## Short Video/s
