@@ -68,6 +68,8 @@ int main() {
 			double processing_time_c = ((double)end_time_c - (double)end_time_asm) / CLOCKS_PER_SEC;
 			double processing_time_total = processing_time_asm + processing_time_c;
 
+			printf("Run %d\n", iteration + 1);
+
 			for (int j = 0; j != current_limit; j++) {
 				int is_matching = zAsm[j] == zC[j];
 				char match_symbol = is_matching ? 'Y' : 'N';
@@ -79,6 +81,8 @@ int main() {
 			printf("Run %d STATS\n", iteration + 1);
 			printf("ASM kernel run time: %.5f\n", processing_time_asm);
 			printf("C kernel run time: %.5f\n", processing_time_c);
+
+			printf("\n");
 			
 			total_run_time_asm += processing_time_asm;
 			total_run_time_c += processing_time_c;
@@ -92,11 +96,12 @@ int main() {
 		free(y1);
 		free(y2);
 
-		printf("OVERALL STATS (%d)\n", max_runs);
+		printf("OVERALL STATS (%d runs)\n", max_runs);
 		printf("ASM kernel total run time: %.5f (Average: %.5f)\n", total_run_time_asm, total_run_time_asm / max_runs);
 		printf("C kernel run time: %.5f (Average: %.5f)\n", total_run_time_c, total_run_time_c / max_runs);
 		printf("Total kernel run time: %.5f (Average: %.5f)\n", total_run_time, total_run_time / max_runs);
-		}
+		printf("\n");
+	}
 
 	return 0;
 }
