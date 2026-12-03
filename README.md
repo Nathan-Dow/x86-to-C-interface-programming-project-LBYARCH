@@ -56,3 +56,5 @@ C kernel run time: 0.05100
 ```
 
 ## Short Video/s
+Access the demo video [here](https://drive.google.com/file/d/19nW2Hi83U89S2G55gh6tZNO6WOtdFF9a/view?usp=sharing).
+
