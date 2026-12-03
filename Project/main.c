@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include <math.h>
 
 extern void computeAsm(double* z, double* x1, double* x2, double* y1, double* y2, long long int);
 void computeC(double* z, double* x1, double* x2, double* y1, double* y2, long long int n);
@@ -12,18 +11,19 @@ double generate_double(double min, double max) {
 }
 
 int main() {
-	srand((unsigned int)time(NULL));	// make program random
+	srand((unsigned int)time(NULL));
 	
-	int print_limit = 10;												 // only print 10
+	int print_limit = 10;			
+	int max_runs = 30;
 
 	int exponents[] = { 20, 24, 28 };
-	size_t vector_sizes[] = { 1ULL << 20, 1ULL << 24, 1ULL << 28 };		 // length of vectors to test
+	size_t vector_sizes[] = { 1ULL << 20, 1ULL << 24, 1ULL << 28 };	
 	size_t size_options = sizeof(vector_sizes) / sizeof(vector_sizes[0]);
 
 	for (int t = 0; t != size_options; t++) {
 
 		size_t capacity = vector_sizes[t];
-		printf("=== Vector Size: 2^%d (%zu elements) ===\n", exponents[t], capacity);
+		printf("=== Vector Size: 2^%d (%zu elements) ===\n\n", exponents[t], capacity);
 
 		double* zAsm = malloc(capacity * sizeof(double));
 		double* zC = malloc(capacity * sizeof(double));
@@ -36,8 +36,6 @@ int main() {
 		double total_run_time_asm = 0;
 		double total_run_time_c = 0;
 
-		int max_runs = 30;
-
 		for (int iteration = 0; iteration != max_runs; iteration++) {
 
 			for (size_t i = 0; i != capacity; i++) {
@@ -47,7 +45,6 @@ int main() {
 				y2[i] = generate_double(-100.0, 100.0);
 			}
 
-			// only print up to minimum of capacity and limit
 			int current_limit;
 			if (capacity < print_limit) {
 				current_limit = (int)capacity;
@@ -56,7 +53,6 @@ int main() {
 				current_limit = print_limit;
 			}
 
-			// time the kernel only
 			clock_t start_time = clock();
 			computeAsm(zAsm, x1, x2, y1, y2, capacity);
 			clock_t end_time_asm = clock();
@@ -64,8 +60,8 @@ int main() {
 			clock_t end_time_c = clock();
 
 		
-			double processing_time_asm = ((double)end_time_asm - (double)start_time) / CLOCKS_PER_SEC;
-			double processing_time_c = ((double)end_time_c - (double)end_time_asm) / CLOCKS_PER_SEC;
+			double processing_time_asm = (double)(end_time_asm - start_time) / CLOCKS_PER_SEC;
+			double processing_time_c = (double)(end_time_c - end_time_asm) / CLOCKS_PER_SEC;
 			double processing_time_total = processing_time_asm + processing_time_c;
 
 			printf("Run %d\n", iteration + 1);
