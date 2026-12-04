@@ -23,11 +23,11 @@ Each kernel was run **30 times** per vector size, with the vectors refilled with
 | $2^{24}$ (16,777,216) | 0.05513 | 0.96783 | **17.55×** | 3.29 / 57.69 |
 | $2^{28}$ (268,435,456) | 101.61667 | 164.33190 | **1.62×** | 378.55 / 612.18 |
 
-The x86-64 kernel was faster than the C kernel in **all 90 runs** (30 per size).
+The x86-64 kernel was faster than the C kernel in **all 90 runs** (30 per vector size).
 
 ### Analysis
-- **The x86-64 kernel is about ~18× faster for $2^{20}$ and $2^{24}$ vector sizes.** It loops with one counter register and does each step with a single scalar SIMD instruction (`movsd`, `subsd`, `mulsd`, `addsd`, `sqrtsd`), keeping every value in the XMM registers. The C kernel squares each difference by calling `pow(..., 2)`, which is a full library call instead of one `mulsd`. 
-- **At $2^{28}$ the speed advantage shrinks to 1.62×.** The six vectors take 12 GiB, which is more than the test machine used could keep in RAM, so the Operating System has to page memory to disk. The computational cost per element jumps to about 379 ns (x86-64) and 612 ns (C), and individual runs vary widely (35–188 s for x86-64). The x86-64 kernel is still faster in every run compared to the C kernel, but its instruction-level advantage is overshadowed by memory access time.
+- **The x86-64 kernel is about ~18× faster for $2^{20}$ and $2^{24}$ vector sizes.** It loops with one counter register and does each step with a single scalar SIMD instruction (`movsd`, `subsd`, `mulsd`, `addsd`, `sqrtsd`), keeping every value in the XMM registers. The C kernel squares each difference by calling `pow(..., 2)`, which is a full library call instead of one `mulsd`. The improved architecture of x86-64 (i.e., instruction sets, calling conventions) allows it to outshine the C architecture in terms of memory access, data processing, and overhead minimization, ultimately leading to faster performance. 
+- **At $2^{28}$ the speed advantage shrinks to 1.62×.** The six vectors take 12 GiB, more than the test machine could keep in RAM, so the OS pages memory to disk. The computational cost per element jumps to about 379 ns (x86-64) and 612 ns (C), and individual runs vary widely (35–188 s for x86-64). The x86-64 kernel is still faster than the C kernel in every run, but its instruction-level advantage is overshadowed by memory access time.
 - **Measurement note:** `clock()` function has a resolution of 1 ms, and the $2^{20}$ x86-64 runs last only 1–4 ms. Their individual timings are therefore approximate.
 
 ## Correctness Check
